@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --foreground: #1c1917;
+  --background: #fafaf9;
+
+  /* Primary - Royal Blue */
+  --color-petrol: #1e3a8a;
+
+  /* Secondary - Earth/Sand */
+  --color-sand: #E0C9A6;
+  --color-clay: #C75B39;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --foreground: #fafaf9;
+    --background: #0a0a0a;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--foreground);
+  background-color: var(--background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-sand);
+  border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-clay);
+}
