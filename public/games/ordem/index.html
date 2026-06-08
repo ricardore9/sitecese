@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ordem Cronológica - CESE Kids</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    <div id="encourage-toast" class="encourage-toast" aria-live="assertive" aria-atomic="true"></div>
+
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">⬅ Central de Jogos</a>
+
+        <header>
+            <div class="header-logo-title">
+                <h1>Ordem Cronológica</h1>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="stat-icon">🏆</span>
+                    <span class="label">Pontos</span>
+                    <span id="score" class="value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-icon">🎯</span>
+                    <span class="label">Rodada</span>
+                    <span id="round" class="value">1</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-icon">🔄</span>
+                    <span class="label">Tentativas</span>
+                    <span id="moves" class="value">0</span>
+                </div>
+            </div>
+
+            <div class="header-buttons">
+                <button id="sound-btn" class="btn secondary-btn">🔊 Som: ON</button>
+                <button id="menu-btn" class="btn secondary-btn" onclick="location.href='../index.html'">🏠 Menu</button>
+                <button id="restart-btn" class="btn restart-btn">🔄 Reiniciar Jogo</button>
+            </div>
+        </header>
+
+        <!-- Instructions Panel -->
+        <section class="instruction-panel glass-panel" aria-live="polite">
+            <h2 class="instruction-title">Missão Histórica</h2>
+            <p id="instruction-text" class="instruction-text">Organize os personagens na ordem correta em que suas histórias acontecem na Bíblia (da mais antiga para a mais recente)!</p>
+        </section>
+
+        <!-- Ordering Grid Board -->
+        <main class="order-board-wrapper">
+            <div class="timeline-line"></div>
+            <div class="order-board" id="order-board" role="region" aria-label="Organize as histórias">
+                <!-- Cards generated dynamically by JS -->
+            </div>
+        </main>
+
+        <!-- Botão de verificar abaixo das cartas -->
+        <div class="verify-action-area">
+            <button id="verify-btn" class="btn primary-btn verify-btn">✅ Verificar Ordem</button>
+        </div>
+
+        <!-- ========= START MODAL ========= -->
+        <div id="start-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="start-modal-title">
+            <div class="modal-content glass-panel">
+                <div class="modal-header">
+                    <h2>⏳ Linha do Tempo</h2>
+                    <p class="modal-subtitle">Organize a história bíblica! 🌟</p>
+                </div>
+
+                <div class="how-to-play">
+                    <div class="how-item"><span>1️⃣</span> Olhe para os 4 personagens bíblicos na tela.</div>
+                    <div class="how-item"><span>2️⃣</span> Use as setas ◀ ▶ abaixo dos cards ou clique em dois cards para trocar suas posições.</div>
+                    <div class="how-item"><span>3️⃣</span> Organize-os do mais antigo (esquerda) ao mais recente (direita) e clique em <strong>Verificar</strong>!</div>
+                </div>
+
+                <button id="start-btn" class="btn primary-btn">🚀 Começar Aventura!</button>
+            </div>
+        </div>
+
+        <!-- ========= RESULT MODAL (VICTORY) ========= -->
+        <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-modal-title">
+            <div class="modal-content glass-panel victory-panel">
+                <h2 id="result-modal-title" class="victory-h2">🎉 Excelente trabalho! 🎉</h2>
+                
+                <div class="stars-display">
+                    <span class="star-icon" id="r-star-1">⭐</span>
+                    <span class="star-icon" id="r-star-2">⭐</span>
+                    <span class="star-icon" id="r-star-3">⭐</span>
+                </div>
+
+                <p id="result-message" class="victory-message">Ordem cronológica perfeita!</p>
+
+                <div class="victory-stats">
+                    <div class="v-stat">
+                        <span class="v-stat-icon">🔄</span>
+                        <span class="v-stat-label">Tentativas</span>
+                        <span id="result-moves" class="v-stat-value">0</span>
+                    </div>
+                    <div class="v-stat">
+                        <span class="v-stat-icon">🏆</span>
+                        <span class="v-stat-label">Pontos da Rodada</span>
+                        <span id="result-points" class="v-stat-value">0</span>
+                    </div>
+                </div>
+
+                <div class="victory-buttons">
+                    <button id="next-round-btn" class="btn primary-btn">▶ Próxima Rodada</button>
+                    <button id="back-to-menu-btn" class="btn secondary-btn" onclick="location.href='../index.html'">🏠 Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="game-footer">
+            <span class="footer-text">Uma iniciativa de:</span>
+            <img src="../img/logo-cese-br.png" alt="Igreja CESE" class="footer-logo" style="height: 30px; width: auto; opacity: 0.8;">
+        </footer>
+    </div>
+
+    <script src="../js/scores.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

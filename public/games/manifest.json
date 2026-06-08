@@ -1,0 +1,25 @@
+{
+  "name": "CESE Kids — Central de Jogos Cristãos",
+  "short_name": "CESE Kids",
+  "description": "Jogos bíblicos educativos: Jogo da Memória, Quem é Quem e Ordem Cronológica.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffbf7",
+  "theme_color": "#f97316",
+  "categories": ["games", "education"],
+  "icons": [
+    {
+      "src": "img/logo-cesekids.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "img/logo-cesekids.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

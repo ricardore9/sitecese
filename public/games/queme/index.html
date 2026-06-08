@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quem é Quem? - CESE Kids</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="confetti-canvas"></canvas>
+    <div id="encourage-toast" class="encourage-toast" aria-live="assertive" aria-atomic="true"></div>
+
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <div class="container">
+        <a href="../index.html" class="back-link">⬅ Central de Jogos</a>
+
+        <header>
+            <div class="header-logo-title">
+                <h1>Quem é Quem?</h1>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats">
+                <div class="stat-box">
+                    <span class="stat-icon">🏆</span>
+                    <span class="label">Pontos</span>
+                    <span id="score" class="value">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-icon">🎯</span>
+                    <span class="label">Rodada</span>
+                    <span id="round" class="value">1</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-icon">💡</span>
+                    <span class="label">Dicas</span>
+                    <span id="clue-count" class="value">0 / 5</span>
+                </div>
+            </div>
+
+            <div class="header-buttons">
+                <button id="next-clue-btn" class="btn primary-btn">💡 Próxima Dica</button>
+                <button id="sound-btn" class="btn secondary-btn">🔊 Som: ON</button>
+                <button id="menu-btn" class="btn secondary-btn" onclick="location.href='../index.html'">🏠 Menu</button>
+                <button id="restart-btn" class="btn restart-btn">🔄 Nova Rodada</button>
+            </div>
+        </header>
+
+        <!-- Clue panel -->
+        <section class="clue-panel glass-panel" aria-live="polite">
+            <h2 class="clue-title">Dicas sobre o personagem misterioso</h2>
+            <ol id="clue-list" class="clue-list"></ol>
+            <p id="clue-empty" class="clue-empty">Clique em <strong>💡 Próxima Dica</strong> para começar!</p>
+        </section>
+
+        <!-- Character board -->
+        <div class="char-board" id="char-board"
+             role="grid"
+             aria-label="Escolha o personagem certo"></div>
+
+        <!-- ========= START MODAL ========= -->
+        <div id="start-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="start-modal-title">
+            <div class="modal-content glass-panel">
+                <div class="modal-header">
+                    <h2 id="start-modal-title">🕵️ Quem é Quem?</h2>
+                    <p class="modal-subtitle">Descubra o personagem bíblico misterioso! 🌟</p>
+                </div>
+
+                <div class="how-to-play">
+                    <div class="how-item"><span>1️⃣</span> Leia as dicas (até 5)</div>
+                    <div class="how-item"><span>2️⃣</span> Clique no personagem que você acha que é</div>
+                    <div class="how-item"><span>3️⃣</span> Quanto menos dicas, mais pontos!</div>
+                </div>
+
+                <div class="score-table">
+                    <div>1 dica = <strong>50 pts</strong></div>
+                    <div>2 dicas = <strong>40 pts</strong></div>
+                    <div>3 dicas = <strong>30 pts</strong></div>
+                    <div>4 dicas = <strong>20 pts</strong></div>
+                    <div>5 dicas = <strong>10 pts</strong></div>
+                </div>
+
+                <button id="start-btn" class="btn primary-btn">🚀 Começar!</button>
+            </div>
+        </div>
+
+        <!-- ========= RESULT MODAL ========= -->
+        <div id="result-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="result-modal-title">
+            <div class="modal-content glass-panel victory-panel">
+                <h2 id="result-modal-title" class="victory-h2">🎉 Acertou! 🎉</h2>
+                <img id="result-char-img" class="result-char-img" alt="">
+                <p id="result-char-name" class="victory-level-text">—</p>
+
+                <div class="stars-display">
+                    <span class="star-icon" id="r-star-1">⭐</span>
+                    <span class="star-icon" id="r-star-2">⭐</span>
+                    <span class="star-icon" id="r-star-3">⭐</span>
+                </div>
+
+                <p id="result-message" class="victory-message">Incrível!</p>
+
+                <div class="victory-stats">
+                    <div class="v-stat">
+                        <span class="v-stat-icon">💡</span>
+                        <span class="v-stat-label">Dicas usadas</span>
+                        <span id="result-clues" class="v-stat-value">0</span>
+                    </div>
+                    <div class="v-stat">
+                        <span class="v-stat-icon">🏆</span>
+                        <span class="v-stat-label">+ Pontos</span>
+                        <span id="result-points" class="v-stat-value">0</span>
+                    </div>
+                </div>
+
+                <div class="victory-buttons">
+                    <button id="next-round-btn" class="btn primary-btn">▶ Próxima Rodada</button>
+                    <button id="back-to-menu-btn" class="btn secondary-btn" onclick="location.href='../index.html'">🏠 Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <footer class="game-footer">
+            <span class="footer-text">Uma iniciativa de:</span>
+        </footer>
+    </div>
+
+    <script src="../js/scores.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

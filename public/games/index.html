@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CESE Kids - Central de Jogos Cristãos</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+    
+    <div class="container">
+        <a href="../" class="back-link">⬅ Voltar ao Site CESE</a>
+        
+        <header>
+            <h1 class="logo-wrapper">
+                <img src="img/logo-cesekids.png" alt="CESE Kids" class="kids-logo">
+            </h1>
+            <p class="subtitle">Central de Jogos Cristãos</p>
+        </header>
+
+        <main class="games-grid">
+            <a href="memoria/index.html" class="game-card">
+                <span class="game-badge kids">Infantil</span>
+                <div class="game-icon">
+                    <span class="icon">🧩</span>
+                </div>
+                <div class="game-info">
+                    <h2>Jogo da Memória</h2>
+                    <p>Encontre os pares e teste sua memória com os heróis da Bíblia!</p>
+                    <span class="play-btn">Jogar Agora</span>
+                </div>
+            </a>
+            
+            <a href="queme/index.html" class="game-card">
+                <span class="game-badge kids">Infantil</span>
+                <div class="game-icon">
+                    <span class="icon">🕵️</span>
+                </div>
+                <div class="game-info">
+                    <h2>Quem é Quem?</h2>
+                    <p>Descubra o personagem bíblico misterioso através de pistas!</p>
+                    <span class="play-btn">Jogar Agora</span>
+                </div>
+            </a>
+            
+            <a href="ordem/index.html" class="game-card">
+                <span class="game-badge kids">Infantil</span>
+                <div class="game-icon">
+                    <span class="icon">⏳</span>
+                </div>
+                <div class="game-info">
+                    <h2>Ordem Cronológica</h2>
+                    <p>Organize os acontecimentos bíblicos na ordem correta da história!</p>
+                    <span class="play-btn">Jogar Agora</span>
+                </div>
+            </a>
+            
+            <a href="defesa/index.html" class="game-card">
+                <span class="game-badge kids">Infantil</span>
+                <div class="game-icon">
+                    <span class="icon">🐑</span>
+                </div>
+                <div class="game-info">
+                    <h2>Davi e o Rebanho</h2>
+                    <p>Proteja as ovelhas de Davi contra predadores neste incrível Tower Defense!</p>
+                    <span class="play-btn">Jogar Agora</span>
+                </div>
+            </a>
+            
+            <!-- Future games can be added here -->
+            <div class="game-card coming-soon">
+                <div class="game-icon">
+                    <span class="icon">🚀</span>
+                </div>
+                <div class="game-info">
+                    <h2>Em Breve</h2>
+                    <p>Novos jogos incríveis estão sendo preparados para você!</p>
+                    <span class="play-btn disabled">Aguarde</span>
+                </div>
+            </div>
+        </main>
+
+        <section class="high-scores-panel glass-panel">
+            <div class="panel-header">
+                <h2>🏆 Seus Recordes Pessoais</h2>
+                <button id="clear-scores-btn" class="btn-clear" title="Zerar recordes">Limpar Recordes 🧹</button>
+            </div>
+            <div class="scores-grid">
+                <div class="score-card">
+                    <div class="card-icon">🧩</div>
+                    <h3>Jogo da Memória</h3>
+                    <div class="score-details" id="best-memoria">
+                        <p>Fase 1: <span class="val">—</span></p>
+                        <p>Fase 2: <span class="val">—</span></p>
+                        <p>Fase 3: <span class="val">—</span></p>
+                    </div>
+                </div>
+                <div class="score-card">
+                    <div class="card-icon">🕵️</div>
+                    <h3>Quem é Quem?</h3>
+                    <div class="score-details" id="best-queme">
+                        <p>Melhor: <span class="val">—</span></p>
+                    </div>
+                </div>
+                <div class="score-card">
+                    <div class="card-icon">⏳</div>
+                    <h3>Ordem Cronológica</h3>
+                    <div class="score-details" id="best-ordem">
+                        <p>Melhor: <span class="val">—</span></p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="main-footer">
+            <span class="footer-text">Uma iniciativa de:</span>
+            <img src="img/logo-cese-br.png" alt="Igreja CESE" class="church-logo">
+        </footer>
+    </div>
+
+    <!-- PWA & Scoring Scripts -->
+    <script src="js/scores.js"></script>
+    <script>
+        // Registrar Service Worker para suporte offline
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then((reg) => console.log('Service Worker registrado com sucesso:', reg.scope))
+                    .catch((err) => console.error('Erro ao registrar o Service Worker:', err));
+            });
+        }
+
+        // Renderizar recordes na tela
+        function displayHighScores() {
+            if (!window.ScoresManager) return;
+            const scores = window.ScoresManager.getScores();
+
+            // Memória (Fases 1, 2, 3)
+            const memDiv = document.getElementById('best-memoria');
+            if (memDiv && scores.memoria) {
+                let html = '';
+                [1, 2, 3].forEach(lvl => {
+                    const data = scores.memoria[lvl];
+                    if (data && data.stars > 0) {
+                        const starsStr = '⭐'.repeat(data.stars);
+                        html += `<p>Fase ${lvl}: <strong class="val">${data.moves} tent.</strong> <span class="stars">${starsStr}</span></p>`;
+                    } else {
+                        html += `<p>Fase ${lvl}: <span class="val">—</span></p>`;
+                    }
+                });
+                memDiv.innerHTML = html;
+            }
+
+            // Quem é Quem
+            const quemeDiv = document.getElementById('best-queme');
+            if (quemeDiv && scores.queme) {
+                if (scores.queme.highScore > 0) {
+                    quemeDiv.innerHTML = `<p>Pontos: <strong class="val">${scores.queme.highScore} pts</strong></p><p class="sub-detail">Até Rodada ${scores.queme.maxRound}</p>`;
+                } else {
+                    quemeDiv.innerHTML = `<p>Pontos: <span class="val">—</span></p>`;
+                }
+            }
+
+            // Ordem Cronológica
+            const ordemDiv = document.getElementById('best-ordem');
+            if (ordemDiv && scores.ordem) {
+                if (scores.ordem.highScore > 0) {
+                    ordemDiv.innerHTML = `<p>Pontos: <strong class="val">${scores.ordem.highScore} pts</strong></p><p class="sub-detail">Até Rodada ${scores.ordem.maxRound}</p>`;
+                } else {
+                    ordemDiv.innerHTML = `<p>Pontos: <span class="val">—</span></p>`;
+                }
+            }
+        }
+
+        // Inicializar
+        window.addEventListener('DOMContentLoaded', () => {
+            displayHighScores();
+            
+            // Ouvir atualizações de pontuação em tempo real
+            window.addEventListener('ceseKidsScoresUpdated', () => {
+                displayHighScores();
+            });
+
+            // Botão de limpar recordes
+            const clearBtn = document.getElementById('clear-scores-btn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', () => {
+                    if (confirm('Tem certeza de que deseja zerar todos os seus recordes?')) {
+                        window.ScoresManager.clearScores();
+                    }
+                });
+            }
+        });
+
+        // Botão de Instalação PWA Customizado
+        let deferredPrompt;
+        const installBtn = document.createElement('button');
+        installBtn.id = 'pwa-install-btn';
+        installBtn.className = 'btn install-btn hidden';
+        installBtn.innerHTML = '📲 Instalar Aplicativo de Jogos';
+        
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Injetar botão no cabeçalho
+            const header = document.querySelector('header');
+            if (header && !document.getElementById('pwa-install-btn')) {
+                header.appendChild(installBtn);
+                // Pequeno timeout para efeito de fade-in
+                setTimeout(() => installBtn.classList.remove('hidden'), 100);
+            }
+        });
+
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            console.log(`Resposta do usuário para instalação: ${outcome}`);
+            deferredPrompt = null;
+            installBtn.classList.add('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            console.log('App instalado com sucesso!');
+            installBtn.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>

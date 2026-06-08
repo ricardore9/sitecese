@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tower Defense - Davi e o Rebanho</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --panel: rgba(15, 23, 42, 0.72);
+            --panel-strong: rgba(30, 41, 59, 0.92);
+            --line: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --muted: #cbd5e1;
+            --orange: #f97316;
+            --green: #10b981;
+            --blue: #0ea5e9;
+            --yellow: #fbbf24;
+            --red: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Outfit", system-ui, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            overflow-x: hidden;
+        }
+
+        .background-shapes {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(78px);
+            opacity: 0.44;
+            animation: float 10s infinite alternate ease-in-out;
+        }
+
+        .shape-1 { width: 360px; height: 360px; background: var(--blue); top: -90px; left: -90px; }
+        .shape-2 { width: 300px; height: 300px; background: var(--green); right: -70px; bottom: -70px; animation-delay: -4s; }
+        .shape-3 { width: 260px; height: 260px; background: #f59e0b; left: 48%; top: 42%; animation-delay: -2s; }
+
+        @keyframes float {
+            from { transform: translate(0, 0) scale(1); }
+            to { transform: translate(28px, 42px) scale(1.08); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        .shake {
+            animation: shake 0.3s ease-in-out;
+            border-color: var(--red) !important;
+            background: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        .page {
+            width: min(1280px, 100%);
+            margin: 0 auto;
+            padding: 18px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 14px;
+        }
+
+        .back-link, .btn {
+            border: 1px solid rgba(14, 165, 233, 0.38);
+            border-radius: 12px;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.26), rgba(249, 115, 22, 0.18));
+            color: white;
+            font: inherit;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.18s ease;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+        }
+
+        .back-link { display: inline-flex; align-items: center; padding: 10px 16px; }
+        .btn { padding: 10px 14px; }
+        .back-link:hover, .btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+            border-color: rgba(14, 165, 233, 0.7);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(1);
+        }
+
+        .btn.primary { background: linear-gradient(135deg, #10b981, #0ea5e9); border-color: rgba(255, 255, 255, 0.22); }
+        .btn.warning { background: linear-gradient(135deg, #f97316, #fbbf24); border-color: rgba(255, 255, 255, 0.22); }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 16px;
+            align-items: stretch;
+            margin-bottom: 14px;
+        }
+
+        .hero-title, .briefing, .hud, .shop, .game-shell, .log-panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.34);
+        }
+
+        .hero-title { padding: 18px; display: flex; flex-direction: column; justify-content: center; min-height: 150px; }
+        h1 { font-size: clamp(2rem, 4vw, 4.2rem); line-height: 0.95; font-weight: 800; color: #f8fafc; margin-bottom: 10px; }
+        .subtitle { color: var(--muted); font-size: clamp(1rem, 2vw, 1.25rem); line-height: 1.45; max-width: 760px; }
+        .briefing { padding: 18px; display: grid; gap: 12px; }
+        .briefing h2, .shop h2, .log-panel h2 { font-size: 1.15rem; color: #f8fafc; }
+        .briefing p, .log-panel p { color: var(--muted); line-height: 1.45; }
+
+        .layout { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+        .game-shell { padding: 12px; overflow: hidden; }
+        .canvas-wrap {
+            position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 340px;
+            border-radius: 14px; overflow: hidden; background: #11351f; border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .game-hud {
+            position: absolute; top: 10px; left: 10px; right: 10px; z-index: 6;
+            display: grid; grid-template-columns: repeat(4, minmax(70px, 1fr)); gap: 8px; pointer-events: none;
+        }
+        .game-hud .stat {
+            padding: 8px 10px; border-radius: 12px; background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+        }
+        .game-hud .stat span { font-size: 0.68rem; margin-bottom: 2px; color: var(--muted); display: block; text-transform: uppercase; font-weight: 800;}
+        .game-hud .stat strong { font-size: 1.2rem; color: #fff; }
+        .stat-highlight { color: var(--yellow) !important; }
+
+        .game-controls {
+            position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 7;
+            display: flex; justify-content: center; gap: 8px; pointer-events: none;
+        }
+        .game-controls .btn, .game-controls .back-link { pointer-events: auto; padding: 9px 12px; min-width: 106px; text-align: center; justify-content: center; }
+
+        canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+
+        /* Novo Menu de Contexto Acessível para Crianças */
+        .context-menu {
+            position: absolute; width: 280px; padding: 14px; display: grid; gap: 12px;
+            border-radius: 18px; background: rgba(15, 23, 42, 0.96); border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6); backdrop-filter: blur(14px); z-index: 8;
+        }
+        .context-menu.hidden { display: none; }
+        .context-menu h3 { font-size: 1.1rem; color: #f8fafc; text-align: center; }
+        
+        .build-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        .build-btn {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+            padding: 12px 6px; border-radius: 14px; background: rgba(30, 41, 59, 0.9);
+            border: 2px solid rgba(255, 255, 255, 0.1); cursor: pointer; color: white; transition: all 0.2s;
+        }
+        .build-btn:hover { border-color: var(--blue); background: rgba(14, 165, 233, 0.2); transform: scale(1.05); }
+        .build-btn .icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 1.2rem; font-weight: 800; }
+        .build-btn.funda .icon { background: var(--blue); }
+        .build-btn.harpa .icon { background: #7dd3fc; color: #000; }
+        .build-btn.tocha .icon { background: var(--orange); }
+        .build-btn .price { font-weight: 800; color: var(--yellow); font-size: 1.1rem; }
+
+        .action-btn {
+            width: 100%; display: flex; align-items: center; justify-content: space-between;
+            padding: 12px; border-radius: 12px; border: 2px solid rgba(255, 255, 255, 0.1); background: rgba(30, 41, 59, 0.9);
+            color: white; font: inherit; font-weight: 800; cursor: pointer; transition: 0.2s;
+        }
+        .action-btn:hover { border-color: var(--green); background: rgba(16, 185, 129, 0.2); }
+        .action-btn.danger:hover { border-color: var(--red); background: rgba(239, 68, 68, 0.2); }
+        
+        .sidebar { display: grid; gap: 16px; }
+        .shop { padding: 14px; display: grid; gap: 12px; }
+
+        .tower-info-card {
+            padding: 14px; border-radius: 14px; background: rgba(15, 23, 42, 0.48); border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex; align-items: center; gap: 12px;
+        }
+        .tower-info-card .icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.4rem; flex-shrink: 0;}
+        .tower-info-card div strong { display: block; color: #fff; }
+        .tower-info-card div small { color: var(--muted); line-height: 1.3; display: block; }
+
+        .log-panel { padding: 14px; min-height: 120px; }
+        #message { min-height: 44px; margin-top: 8px; font-weight: 600; font-size: 1.1rem; color: var(--yellow); }
+
+        .modal { position: fixed; inset: 0; display: grid; place-items: center; padding: 18px; background: rgba(2, 6, 23, 0.85); z-index: 20; }
+        .modal.hidden { display: none; }
+        .modal-card { width: min(560px, 100%); padding: 26px; border-radius: 24px; background: var(--panel-strong); border: 2px solid rgba(255, 255, 255, 0.15); box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6); text-align: center; }
+        .modal-card h2 { font-size: 2rem; margin-bottom: 12px; color: #fff; }
+        .modal-card p { color: var(--muted); line-height: 1.5; font-size: 1.1rem; margin-bottom: 20px; }
+
+        .answers { display: grid; gap: 12px; margin-top: 14px; }
+        .answer-btn { padding: 16px; border-radius: 16px; border: 2px solid rgba(255, 255, 255, 0.2); background: rgba(15, 23, 42, 0.9); color: white; font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .answer-btn:hover { border-color: var(--blue); background: rgba(14, 165, 233, 0.2); transform: scale(1.02); }
+        .answer-btn.wrong { border-color: var(--red); background: rgba(239, 68, 68, 0.2); opacity: 0.6; cursor: not-allowed; transform: none; }
+        .quiz-hint { color: var(--yellow); font-weight: 800; margin-top: 14px; min-height: 24px; }
+
+        @media (max-width: 980px) {
+            .hero, .layout { grid-template-columns: 1fr; }
+            .canvas-wrap { min-height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+    </div>
+
+    <main class="page">
+        <section class="hero">
+            <div class="hero-title">
+                <h1>Davi e o Rebanho</h1>
+                <p class="subtitle">Proteja o aprisco das ovelhas! Construa suas defesas antes que os predadores cheguem.</p>
+            </div>
+            <div class="briefing">
+                <h2>A Sabedoria de Davi</h2>
+                <p>A cada 3 ondas, responda uma pergunta. Acertar de primeira rende mais Pedrinhas para fortalecer a defesa!</p>
+            </div>
+        </section>
+
+        <section class="layout">
+            <div class="game-shell">
+                <div class="canvas-wrap">
+                    <canvas id="gameCanvas" width="960" height="540"></canvas>
+                    <section class="game-hud">
+                        <div class="stat"><span>Pedrinhas</span><strong id="stones" class="stat-highlight">120</strong></div>
+                        <div class="stat"><span>Ovelhas</span><strong id="sheep">10</strong></div>
+                        <div class="stat"><span>Onda</span><strong id="wave">0 / 9</strong></div>
+                        <div class="stat"><span>Ameacas</span><strong id="enemies">0</strong></div>
+                    </section>
+                    <div class="game-controls">
+                        <button class="btn primary" id="nextWaveBtn">Iniciar onda</button>
+                        <button class="btn warning" id="restartBtn">Reiniciar</button>
+                    </div>
+                    <div class="context-menu hidden" id="contextMenu"></div>
+                </div>
+            </div>
+
+            <aside class="sidebar">
+                <section class="shop">
+                    <h2>Suas Ferramentas</h2>
+                    <div class="tower-info-card">
+                        <div class="icon" style="background: var(--blue); color: white;">F</div>
+                        <div><strong>Funda (50)</strong><small>Tiros rápidos. Ótima para raposas.</small></div>
+                    </div>
+                    <div class="tower-info-card">
+                        <div class="icon" style="background: #7dd3fc; color: black;">H</div>
+                        <div><strong>Harpa (75)</strong><small>Música que deixa os inimigos lentos.</small></div>
+                    </div>
+                    <div class="tower-info-card">
+                        <div class="icon" style="background: var(--orange); color: white;">T</div>
+                        <div><strong>Tocha (150)</strong><small>Dano forte em área. Boa contra ursos.</small></div>
+                    </div>
+                </section>
+                <section class="log-panel">
+                    <h2>Mensagens</h2>
+                    <p id="message">Clique em um círculo vazio no mapa para construir!</p>
+                </section>
+            </aside>
+        </section>
+    </main>
+
+    <div class="modal" id="introModal">
+        <div class="modal-card">
+            <h2>Bem-vindo, Pastorzinho!</h2>
+            <p>Ajude Davi a proteger o rebanho do seu pai Jessé.</p>
+            <p>Use suas Pedrinhas para construir <strong>Fundas</strong>, <strong>Harpas</strong> e <strong>Tochas</strong> nos círculos do mapa. Não deixe os animais selvagens chegarem às ovelhas!</p>
+            <button class="btn primary" style="font-size: 1.2rem; padding: 14px 30px;" id="startBtn">Começar Aventura!</button>
+        </div>
+    </div>
+
+    <div class="modal hidden" id="quizModal">
+        <div class="modal-card">
+            <h2 id="quizTitle">Hora da Sabedoria!</h2>
+            <p id="quizQuestion"></p>
+            <div class="answers" id="quizAnswers"></div>
+            <div class="quiz-hint" id="quizHint"></div>
+        </div>
+    </div>
+
+    <div class="modal hidden" id="endModal">
+        <div class="modal-card">
+            <h2 id="endTitle">Fim de jogo</h2>
+            <p id="endText"></p>
+            <button class="btn primary" id="playAgainBtn">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        // --- SISTEMA DE SOM (Web Audio API) ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq, type, duration, vol=0.1) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const sfx = {
+            coin: () => playTone(800, 'sine', 0.15, 0.15),
+            shoot: () => playTone(300, 'square', 0.05, 0.05),
+            harp: () => { playTone(440, 'triangle', 0.4, 0.1); playTone(554, 'triangle', 0.4, 0.1); },
+            boom: () => playTone(100, 'sawtooth', 0.3, 0.2),
+            error: () => playTone(150, 'sawtooth', 0.2, 0.2),
+            sheepLost: () => { playTone(200, 'sawtooth', 0.4, 0.2); setTimeout(() => playTone(150, 'sawtooth', 0.6, 0.2), 200); }
+        };
+
+        // --- LÓGICA DO JOGO ---
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const ui = {
+            canvasWrap: document.querySelector(".canvas-wrap"),
+            contextMenu: document.getElementById("contextMenu"),
+            stones: document.getElementById("stones"),
+            sheep: document.getElementById("sheep"),
+            wave: document.getElementById("wave"),
+            enemies: document.getElementById("enemies"),
+            message: document.getElementById("message"),
+            nextWaveBtn: document.getElementById("nextWaveBtn"),
+            restartBtn: document.getElementById("restartBtn"),
+            startBtn: document.getElementById("startBtn"),
+            introModal: document.getElementById("introModal"),
+            quizModal: document.getElementById("quizModal"),
+            quizQuestion: document.getElementById("quizQuestion"),
+            quizAnswers: document.getElementById("quizAnswers"),
+            quizHint: document.getElementById("quizHint"),
+            endModal: document.getElementById("endModal"),
+            endTitle: document.getElementById("endTitle"),
+            endText: document.getElementById("endText"),
+            playAgainBtn: document.getElementById("playAgainBtn")
+        };
+
+        const towerCatalog = {
+            sling: { name: "Funda", cost: 50, damage: 15, range: 120, cooldown: 30, color: "#38bdf8", kind: "single" },
+            harp: { name: "Harpa", cost: 75, damage: 8, range: 150, cooldown: 58, color: "#7dd3fc", kind: "ice", slowDuration: 95, slowFactor: 0.5 },
+            torch: { name: "Tocha", cost: 150, damage: 50, range: 100, cooldown: 120, color: "#f97316", kind: "splash" }
+        };
+
+        const enemyCatalog = {
+            fox: { name: "Raposa", hp: 30, reward: 10, speed: 2.0, color: "#fb923c", radius: 12 },
+            wolf: { name: "Lobo", hp: 75, reward: 15, speed: 1.2, color: "#94a3b8", radius: 15 },
+            bear: { name: "Urso", hp: 200, reward: 25, speed: 0.6, color: "#a16207", radius: 19 },
+            lion: { name: "Leao", hp: 600, reward: 100, speed: 1.5, color: "#facc15", radius: 23 }
+        };
+
+        const waves = [
+            [{ type: "fox", count: 7, delay: 40 }],
+            [{ type: "fox", count: 10, delay: 32 }, { type: "wolf", count: 3, delay: 72 }],
+            [{ type: "fox", count: 12, delay: 28 }, { type: "wolf", count: 5, delay: 60 }],
+            [{ type: "wolf", count: 9, delay: 46 }, { type: "fox", count: 8, delay: 26 }],
+            [{ type: "fox", count: 14, delay: 23 }, { type: "bear", count: 3, delay: 86 }],
+            [{ type: "wolf", count: 11, delay: 38 }, { type: "bear", count: 4, delay: 78 }],
+            [{ type: "fox", count: 18, delay: 20 }, { type: "wolf", count: 11, delay: 35 }],
+            [{ type: "bear", count: 7, delay: 64 }, { type: "wolf", count: 12, delay: 34 }],
+            [{ type: "lion", count: 1, delay: 14 }, { type: "wolf", count: 12, delay: 32 }, { type: "bear", count: 5, delay: 68 }]
+        ];
+
+        const quizzes = [
+            {
+                question: "Qual instrumento Davi tocava para acalmar o rei Saul?",
+                answers: ["Harpa", "Trombeta", "Flauta"],
+                correct: 0,
+                hint: "Dica: É um instrumento de cordas que tocamos com os dedos!"
+            },
+            {
+                question: "Que arma Davi usou para vencer o gigante Golias?",
+                answers: ["Funda e pedra", "Espada do rei", "Arco e flecha"],
+                correct: 0,
+                hint: "Dica: Ele pegou pedrinhas lisas no riacho."
+            },
+            {
+                question: "Antes de ser rei, Davi ajudava seu pai cuidando de quais animais?",
+                answers: ["Ovelhas", "Cavalos", "Camelo"],
+                correct: 0,
+                hint: "Dica: Eles vivem no aprisco e fazem 'Bééé'."
+            }
+        ];
+
+        const mapLayout = {
+            width: 960, height: 540,
+            path: [
+                { x: -40, y: 385 }, { x: 130, y: 385 }, { x: 130, y: 185 }, { x: 330, y: 185 },
+                { x: 330, y: 430 }, { x: 560, y: 430 }, { x: 560, y: 235 }, { x: 765, y: 235 },
+                { x: 765, y: 365 }, { x: 930, y: 365 }
+            ],
+            buildSpots: [
+                { x: 78, y: 286 }, { x: 210, y: 108 }, { x: 260, y: 286 },
+                { x: 420, y: 332 }, { x: 470, y: 474 }, { x: 645, y: 334 },
+                { x: 682, y: 152 }, { x: 850, y: 268 }, { x: 850, y: 454 }
+            ],
+            pen: { x: 842, y: 304, w: 102, h: 122, labelX: 894, labelY: 399, burstX: 895, burstY: 365 },
+        };
+
+        const state = {
+            stones: 120, sheep: 10, currentWave: 0, enemies: [], towers: [], projectiles: [], particles: [],
+            contextTarget: null, running: false, waveActive: false, spawnQueue: [], spawnTimer: 0,
+            quizIndex: 0, frame: 0, messageTimer: 0, tutorialActive: true, currentQuizReward: 50
+        };
+
+        class Enemy {
+            constructor(type, waveNumber) {
+                const data = enemyCatalog[type];
+                const hpScale = 1 + (Math.max(waveNumber, 1) - 1) * 0.2;
+                this.type = type; this.name = data.name; this.maxHp = Math.round(data.hp * hpScale);
+                this.hp = this.maxHp; this.reward = data.reward; this.baseSpeed = data.speed;
+                this.speed = data.speed; this.color = data.color; this.radius = data.radius;
+                this.x = mapLayout.path[0].x; this.y = mapLayout.path[0].y;
+                this.waypoint = 1; this.progress = 0; this.slowTimer = 0; this.dead = false; this.escaped = false;
+            }
+            update() {
+                if (this.slowTimer > 0) this.slowTimer--;
+                this.speed = this.baseSpeed * (this.slowTimer > 0 ? 0.5 : 1);
+                const target = mapLayout.path[this.waypoint];
+                if (!target) { this.escaped = true; return; }
+                const dx = target.x - this.x, dy = target.y - this.y, dist = Math.hypot(dx, dy);
+                if (dist <= this.speed) {
+                    this.x = target.x; this.y = target.y; this.waypoint++; this.progress += dist;
+                } else {
+                    this.x += dx / dist * this.speed; this.y += dy / dist * this.speed; this.progress += this.speed;
+                }
+            }
+            takeDamage(amount) {
+                this.hp -= amount;
+                if (this.hp <= 0 && !this.dead) {
+                    this.dead = true; state.stones += this.reward;
+                    sfx.coin();
+                    burst(this.x, this.y, this.color, 10);
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.fillStyle = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2); ctx.fill();
+                // Olhos simples para apelo infantil
+                ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(this.x+3, this.y-2, 3, 0, Math.PI*2); ctx.fill();
+                ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(this.x+4, this.y-2, 1.5, 0, Math.PI*2); ctx.fill();
+                // Vida (Barra mais grossa)
+                drawHealthBar(this.x, this.y - this.radius - 12, 40, 8, this.hp / this.maxHp);
+                if (this.slowTimer > 0) {
+                    ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 3; ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.radius + 4, 0, Math.PI * 2); ctx.stroke();
+                }
+                ctx.restore();
+            }
+        }
+
+        class Tower {
+            constructor(type, spot) {
+                const data = towerCatalog[type];
+                this.type = type; this.name = data.name; this.kind = data.kind;
+                this.x = spot.x; this.y = spot.y; this.cost = data.cost; this.invested = data.cost;
+                this.damage = data.damage; this.range = data.range; this.cooldown = data.cooldown;
+                this.cooldownLeft = 0; this.color = data.color; this.level = 1; this.maxLevel = 3;
+                this.slowDuration = data.slowDuration || 0;
+            }
+            update() {
+                if (this.cooldownLeft > 0) { this.cooldownLeft--; return; }
+                const target = state.enemies.filter(e => !e.dead && !e.escaped && distance(this, e) <= this.range)
+                    .sort((a, b) => b.progress - a.progress)[0];
+                if (target) {
+                    state.projectiles.push(new Projectile(this, target));
+                    this.cooldownLeft = this.cooldown;
+                    if(this.type === 'sling') sfx.shoot();
+                    if(this.type === 'harp') sfx.harp();
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.fillStyle = "#334155"; ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.lineWidth = 3; ctx.strokeStyle = this.color; ctx.stroke();
+                
+                ctx.fillStyle = "#fff"; ctx.font = "800 16px Outfit"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                ctx.fillText(this.type === 'sling' ? 'F' : this.type === 'harp' ? 'H' : 'T', 0, 0);
+                
+                ctx.fillStyle = "#fbbf24"; ctx.font = "800 10px Outfit";
+                ctx.fillText(`Nv${this.level}`, 0, 28);
+                ctx.restore();
+            }
+        }
+
+        class Projectile {
+            constructor(tower, target) {
+                this.x = tower.x; this.y = tower.y; this.startX = tower.x; this.startY = tower.y;
+                this.target = target; this.type = tower.type; this.damage = tower.damage;
+                this.color = tower.color; this.speed = tower.kind === "splash" ? 0.05 : 8; this.t = 0; this.done = false;
+            }
+            update() {
+                if (!this.target || this.target.dead) { this.done = true; return; }
+                if (this.type === "torch") {
+                    this.t += this.speed;
+                    this.x = this.startX + (this.target.x - this.startX) * this.t;
+                    this.y = this.startY + (this.target.y - this.startY) * this.t - Math.sin(this.t * Math.PI) * 50;
+                    if (this.t >= 1) {
+                        sfx.boom();
+                        state.enemies.forEach(e => {
+                            if (!e.dead && distance({ x: this.target.x, y: this.target.y }, e) <= 50) e.takeDamage(this.damage);
+                        });
+                        burst(this.target.x, this.target.y, "#f97316", 20);
+                        this.done = true;
+                    }
+                } else {
+                    const dx = this.target.x - this.x, dy = this.target.y - this.y, dist = Math.hypot(dx, dy);
+                    if (dist <= this.speed) {
+                        if (this.type === "harp") this.target.slowTimer = 95;
+                        this.target.takeDamage(this.damage);
+                        burst(this.target.x, this.target.y, this.color, 5);
+                        this.done = true;
+                    } else {
+                        this.x += dx / dist * this.speed; this.y += dy / dist * this.speed;
+                    }
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.type === 'torch' ? '#f97316' : this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.type==='torch'?8:4, 0, Math.PI*2); ctx.fill();
+            }
+        }
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x; this.y = y; this.color = color;
+                this.vx = (Math.random() - 0.5) * 4; this.vy = (Math.random() - 0.5) * 4; this.life = 30;
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.life--; }
+            draw() {
+                ctx.globalAlpha = Math.max(this.life / 30, 0);
+                ctx.fillStyle = this.color; ctx.beginPath(); ctx.arc(this.x, this.y, 3, 0, Math.PI*2); ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function startGame() {
+            initAudio();
+            state.running = true; ui.introModal.classList.add("hidden");
+            setMessage("Siga o círculo amarelo para construir sua primeira defesa!");
+            updateUI(); update();
+        }
+
+        function resetGame() {
+            state.stones = 120; state.sheep = 10; state.currentWave = 0; state.enemies = []; state.towers = [];
+            state.waveActive = false; state.running = false; state.tutorialActive = true;
+            ui.endModal.classList.add("hidden"); closeContextMenu(); updateUI();
+            setMessage("Davi está pronto!");
+        }
+
+        function startWave() {
+            initAudio();
+            if (state.tutorialActive) {
+                shakeUI(ui.nextWaveBtn);
+                setMessage("Construa pelo menos uma defesa antes de iniciar a onda!");
+                return;
+            }
+            state.spawnQueue = [];
+            waves[state.currentWave].forEach(g => {
+                for(let i=0; i<g.count; i++) state.spawnQueue.push({ type: g.type, wait: i===0?1:g.delay });
+            });
+            state.currentWave++; state.waveActive = true; state.spawnTimer = 0;
+            updateUI();
+        }
+
+        function update() {
+            if (state.running) {
+                state.frame++;
+                if (state.waveActive && state.spawnQueue.length > 0) {
+                    state.spawnTimer--;
+                    if (state.spawnTimer <= 0) {
+                        const next = state.spawnQueue.shift();
+                        state.enemies.push(new Enemy(next.type, state.currentWave));
+                        state.spawnTimer = state.spawnQueue[0] ? state.spawnQueue[0].wait : 0;
+                    }
+                }
+                state.enemies.forEach(e => e.update());
+                state.towers.forEach(t => t.update());
+                state.projectiles.forEach(p => p.update());
+                state.particles.forEach(p => p.update());
+                
+                state.projectiles = state.projectiles.filter(p => !p.done);
+                state.particles = state.particles.filter(p => p.life > 0);
+                
+                state.enemies.forEach(e => {
+                    if (e.escaped) {
+                        state.sheep--; sfx.sheepLost();
+                        burst(mapLayout.pen.burstX, mapLayout.pen.burstY, "#ef4444", 15);
+                        setMessage("Oh não! Uma ovelha fugiu!");
+                    }
+                });
+                state.enemies = state.enemies.filter(e => !e.dead && !e.escaped);
+
+                if (state.waveActive && state.spawnQueue.length === 0 && state.enemies.length === 0) {
+                    state.waveActive = false;
+                    if (state.currentWave % 3 === 0 && state.currentWave < waves.length) showQuiz();
+                    else if (state.currentWave >= waves.length) {
+                        ui.endTitle.textContent = "Vitória!"; ui.endText.textContent = "Você salvou o rebanho!";
+                        ui.endModal.classList.remove("hidden"); state.running = false;
+                    }
+                    updateUI();
+                }
+                
+                if(state.sheep <= 0) {
+                    ui.endTitle.textContent = "Fim de Jogo"; ui.endText.textContent = "As ovelhas fugiram. Tente outra estratégia!";
+                    ui.endModal.classList.remove("hidden"); state.running = false;
+                }
+            }
+            draw();
+            if(state.running) requestAnimationFrame(update);
+        }
+
+        function draw() {
+            // Fundo verde
+            ctx.fillStyle = "#166534"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // Caminho
+            ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.lineWidth = 45; ctx.strokeStyle = "#c8914a";
+            ctx.beginPath(); ctx.moveTo(mapLayout.path[0].x, mapLayout.path[0].y);
+            mapLayout.path.forEach(p => ctx.lineTo(p.x, p.y)); ctx.stroke();
+            
+            // Aviso de início de onda se não estiver ativa (Exclamação piscando)
+            if (!state.waveActive && state.currentWave < waves.length && !state.tutorialActive) {
+                if (Math.floor(state.frame / 20) % 2 === 0) {
+                    ctx.fillStyle = "#ef4444"; ctx.font = "800 30px Outfit";
+                    ctx.fillText("!", mapLayout.path[0].x + 20, mapLayout.path[0].y - 20);
+                }
+            }
+
+            // Aprisco
+            ctx.fillStyle = "rgba(120, 53, 15, 0.5)"; ctx.fillRect(mapLayout.pen.x, mapLayout.pen.y, mapLayout.pen.w, mapLayout.pen.h);
+            ctx.fillStyle = "#fff"; ctx.font = "800 16px Outfit"; ctx.fillText("Aprisco", mapLayout.pen.labelX, mapLayout.pen.labelY);
+
+            // Pontos de construção e Tutorial
+            mapLayout.buildSpots.forEach((spot, index) => {
+                const ocupado = state.towers.some(t => t.x === spot.x && t.y === spot.y);
+                ctx.beginPath(); ctx.arc(spot.x, spot.y, 24, 0, Math.PI*2);
+                ctx.fillStyle = ocupado ? "rgba(0,0,0,0.3)" : "rgba(255,255,255,0.2)"; ctx.fill();
+                
+                // Tutorial pulsante no primeiro ponto
+                if (state.tutorialActive && index === 0 && !ocupado) {
+                    const radius = 24 + Math.sin(state.frame * 0.1) * 5;
+                    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.arc(spot.x, spot.y, radius, 0, Math.PI*2); ctx.stroke();
+                    ctx.fillStyle = "#fbbf24"; ctx.font = "800 14px Outfit";
+                    ctx.fillText("CLIQUE!", spot.x, spot.y - 40);
+                }
+            });
+
+            state.towers.forEach(t => t.draw());
+            state.enemies.forEach(e => e.draw());
+            state.projectiles.forEach(p => p.draw());
+            state.particles.forEach(p => p.draw());
+        }
+
+        function drawHealthBar(x, y, w, h, ratio) {
+            ctx.fillStyle = "#000"; ctx.fillRect(x - w/2, y, w, h);
+            ctx.fillStyle = ratio > 0.5 ? "#22c55e" : ratio > 0.25 ? "#fbbf24" : "#ef4444";
+            ctx.fillRect(x - w/2 + 1, y + 1, (w - 2) * Math.max(ratio, 0), h - 2);
+        }
+
+        function distance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+        function showQuiz() {
+            initAudio();
+            const q = quizzes[state.quizIndex % quizzes.length];
+            state.quizIndex++; state.currentQuizReward = 50;
+            ui.quizQuestion.textContent = q.question;
+            ui.quizHint.textContent = "";
+            ui.quizAnswers.innerHTML = "";
+            q.answers.forEach((ans, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "answer-btn"; btn.textContent = ans;
+                btn.onclick = () => {
+                    if (idx === q.correct) {
+                        sfx.coin();
+                        state.stones += state.currentQuizReward;
+                        setMessage(`Muito bem! +${state.currentQuizReward} Pedrinhas.`);
+                        ui.quizModal.classList.add("hidden");
+                        updateUI();
+                    } else {
+                        sfx.error();
+                        btn.disabled = true; btn.classList.add("wrong");
+                        state.currentQuizReward = 25;
+                        ui.quizHint.textContent = q.hint;
+                        shakeUI(ui.quizModal.querySelector('.modal-card'));
+                    }
+                };
+                ui.quizAnswers.appendChild(btn);
+            });
+            ui.quizModal.classList.remove("hidden");
+        }
+
+        canvas.addEventListener("click", e => {
+            if(!state.running) return;
+            initAudio();
+            const rect = canvas.getBoundingClientRect();
+            const clickX = (e.clientX - rect.left) / rect.width * canvas.width;
+            const clickY = (e.clientY - rect.top) / rect.height * canvas.height;
+            
+            const tower = state.towers.find(t => distance({x: clickX, y: clickY}, t) <= 24);
+            if (tower) { openTowerMenu(tower, e); return; }
+            
+            const spot = mapLayout.buildSpots.find(s => distance({x: clickX, y: clickY}, s) <= 24);
+            if (spot && !state.towers.some(t => t.x === spot.x && t.y === spot.y)) {
+                openBuildMenu(spot, e);
+            } else {
+                closeContextMenu();
+            }
+        });
+
+        function openBuildMenu(spot, e) {
+            state.contextTarget = { type: "build", spot };
+            ui.contextMenu.innerHTML = `
+                <h3>Construir Defesa</h3>
+                <div class="build-grid">
+                    <div class="build-btn funda" onclick="buildTower('sling')">
+                        <div class="icon">F</div><span class="price">50</span>
+                    </div>
+                    <div class="build-btn harpa" onclick="buildTower('harp')">
+                        <div class="icon">H</div><span class="price">75</span>
+                    </div>
+                    <div class="build-btn tocha" onclick="buildTower('torch')">
+                        <div class="icon">T</div><span class="price">150</span>
+                    </div>
+                </div>
+            `;
+            positionMenu(e.clientX, e.clientY);
+        }
+
+        function openTowerMenu(tower, e) {
+            state.contextTarget = { type: "tower", tower };
+            const upCost = Math.round(tower.cost * (0.75 + tower.level * 0.5));
+            const max = tower.level >= 3;
+            ui.contextMenu.innerHTML = `
+                <h3>${tower.name} (Nv ${tower.level})</h3>
+                <button class="action-btn" onclick="upgradeTower()" ${max ? 'disabled' : ''}>
+                    <span>Melhorar</span><span style="color:var(--yellow)">${max ? 'MAX' : upCost}</span>
+                </button>
+                <button class="action-btn danger" onclick="sellTower()">
+                    <span>Vender</span><span style="color:var(--yellow)">+${Math.floor(tower.invested * 0.7)}</span>
+                </button>
+            `;
+            positionMenu(e.clientX, e.clientY);
+        }
+
+        window.buildTower = function(type) {
+            const data = towerCatalog[type];
+            if (state.stones >= data.cost) {
+                state.stones -= data.cost;
+                state.towers.push(new Tower(type, state.contextTarget.spot));
+                state.tutorialActive = false; // Desativa o tutorial após construir a primeira
+                sfx.coin();
+                closeContextMenu(); updateUI();
+            } else {
+                sfx.error();
+                shakeUI(ui.contextMenu);
+            }
+        };
+
+        window.upgradeTower = function() {
+            const tower = state.contextTarget.tower;
+            const cost = Math.round(tower.cost * (0.75 + tower.level * 0.5));
+            if (state.stones >= cost) {
+                state.stones -= cost; tower.invested += cost; tower.level++;
+                tower.damage += 5; tower.range += 10; tower.cooldown -= 2;
+                sfx.coin();
+                closeContextMenu(); updateUI();
+            } else {
+                sfx.error();
+                shakeUI(ui.contextMenu);
+            }
+        };
+
+        window.sellTower = function() {
+            const tower = state.contextTarget.tower;
+            state.stones += Math.floor(tower.invested * 0.7);
+            state.towers = state.towers.filter(t => t !== tower);
+            sfx.coin();
+            closeContextMenu(); updateUI();
+        };
+
+        function positionMenu(x, y) {
+            const wrap = ui.canvasWrap.getBoundingClientRect();
+            ui.contextMenu.classList.remove("hidden");
+            // Ajuste simples para não sair da tela
+            ui.contextMenu.style.left = Math.min(x - wrap.left + 10, wrap.width - 300) + "px";
+            ui.contextMenu.style.top = Math.min(y - wrap.top + 10, wrap.height - 150) + "px";
+        }
+
+        function closeContextMenu() { ui.contextMenu.classList.add("hidden"); }
+        function shakeUI(element) {
+            element.classList.remove("shake");
+            void element.offsetWidth; // trigger reflow
+            element.classList.add("shake");
+            setTimeout(() => element.classList.remove("shake"), 300);
+        }
+        function burst(x, y, color, count) { for(let i=0; i<count; i++) state.particles.push(new Particle(x,y,color)); }
+        function setMessage(text) { ui.message.textContent = text; }
+        
+        function updateUI() {
+            ui.stones.textContent = state.stones; ui.sheep.textContent = state.sheep;
+            ui.wave.textContent = `${state.currentWave} / ${waves.length}`;
+            ui.enemies.textContent = state.enemies.length + state.spawnQueue.length;
+            ui.nextWaveBtn.disabled = state.waveActive;
+            ui.nextWaveBtn.textContent = state.waveActive ? "Protegendo..." : "Iniciar Onda";
+        }
+
+        ui.startBtn.onclick = startGame;
+        ui.nextWaveBtn.onclick = startWave;
+        ui.restartBtn.onclick = () => location.reload();
+        ui.playAgainBtn.onclick = () => location.reload();
+    </script>
+</body>
+</html>
